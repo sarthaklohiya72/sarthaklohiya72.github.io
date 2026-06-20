@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sarthak Lohiya — Agentic AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0A1F33;
+    --navy:#0F2A44;
+    --navy-soft:#15375A;
+    --line:rgba(196,216,232,0.14);
+    --line-bright:rgba(196,216,232,0.30);
+    --paper:#F3EEE3;
+    --paper-dim:#C9D3D9;
+    --copper:#C9824B;
+    --copper-bright:#E8A468;
+    --cyan:#7FAFC9;
+    --ok:#8FBF8A;
+    --radius:2px;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+    --maxw:980px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;} }
+
+  body{
+    margin:0;
+    background:var(--navy-deep);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.6;
+    position:relative;
+  }
+
+  /* blueprint grid background */
+  .grid-overlay{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    opacity:0.55;
+    mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 40%, transparent 95%);
+  }
+
+  a{color:var(--copper-bright);}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--copper-bright); outline-offset:3px;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1;}
+
+  /* ---------- NAV ---------- */
+  nav.topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,31,51,0.86); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.topbar .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:14px; max-width:1080px;}
+  .brand-mono{font-family:var(--mono); font-size:12.5px; letter-spacing:0.08em; color:var(--copper-bright);}
+  .navlinks{display:flex; gap:22px; list-style:none; margin:0; padding:0; font-family:var(--mono); font-size:12px; letter-spacing:0.06em;}
+  .navlinks a{color:var(--paper-dim); text-decoration:none; text-transform:uppercase;}
+  .navlinks a:hover{color:var(--copper-bright);}
+  .navlinks .idx{color:var(--copper); margin-right:4px;}
+  @media (max-width:700px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  header.hero{position:relative; padding:64px 0 36px; overflow:hidden;}
+  .hero-inner{max-width:1080px; margin:0 auto; padding:0 28px; position:relative; z-index:1;}
+  .eyebrow{font-family:var(--mono); font-size:12.5px; letter-spacing:0.16em; color:var(--cyan); text-transform:uppercase; margin:0 0 18px;}
+  h1.name{font-family:var(--display); font-weight:700; font-size:clamp(40px,7vw,68px); margin:0 0 10px; letter-spacing:-0.01em; color:var(--paper);}
+  p.tagline{font-family:var(--body); font-size:clamp(16px,2.4vw,19px); color:var(--paper-dim); max-width:620px; margin:0 0 30px;}
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:48px;}
+  .btn{font-family:var(--mono); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; padding:11px 18px; border-radius:var(--radius); text-decoration:none; display:inline-block; border:1px solid var(--line-bright);}
+  .btn.primary{background:var(--copper); color:var(--navy-deep); border-color:var(--copper); font-weight:600;}
+  .btn.primary:hover{background:var(--copper-bright);}
+  .btn.ghost{color:var(--paper); }
+  .btn.ghost:hover{border-color:var(--copper-bright); color:var(--copper-bright);}
+
+  /* graph diagram */
+  .graph-card{
+    border:1px solid var(--line-bright); border-radius:var(--radius);
+    background:linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    padding:18px 18px 8px;
+  }
+  .graph-card .cap{font-family:var(--mono); font-size:11px; color:var(--paper-dim); letter-spacing:0.08em; display:flex; justify-content:space-between; margin-bottom:6px;}
+  .graph-card .cap span:last-child{color:var(--copper);}
+  svg.graph{display:block; width:100%; height:auto;}
+  .node-rect{fill:var(--navy-soft); stroke:var(--line-bright); stroke-width:1;}
+  .node-rect.center{fill:var(--copper); stroke:var(--copper-bright);}
+  .node-rect.out{fill:var(--navy-soft); stroke:var(--cyan);}
+  .node-label{font-family:var(--mono); font-size:11px; fill:var(--paper); text-anchor:middle;}
+  .node-label.center{fill:var(--navy-deep); font-weight:700;}
+  .node-sub{font-family:var(--mono); font-size:8.5px; fill:var(--paper-dim); text-anchor:middle;}
+  .edge{fill:none; stroke:var(--line-bright); stroke-width:1.4;}
+  .edge.flow{stroke:var(--cyan); stroke-dasharray:4 4; animation:dash 1.8s linear infinite;}
+  @keyframes dash{ to{ stroke-dashoffset:-16; } }
+
+  /* ---------- SECTIONS ---------- */
+  main{position:relative; z-index:1;}
+  section{padding:56px 0;}
+  .section-head{display:flex; align-items:baseline; gap:14px; margin-bottom:28px; border-bottom:1px solid var(--line); padding-bottom:14px;}
+  .section-head .num{font-family:var(--mono); font-size:13px; color:var(--copper);}
+  .section-head h2{font-family:var(--display); font-size:clamp(22px,3.4vw,30px); margin:0; color:var(--paper); letter-spacing:-0.01em;}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* profile */
+  .profile-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:36px;}
+  .profile-grid p{color:var(--paper-dim); font-size:15.5px; margin:0 0 14px;}
+  .spec-card{border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; background:rgba(255,255,255,0.02); align-self:start;}
+  .spec-card h3{font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; margin:0 0 12px;}
+  .spec-row{display:flex; justify-content:space-between; gap:10px; font-size:13.5px; padding:7px 0; border-bottom:1px dashed var(--line);}
+  .spec-row:last-child{border-bottom:none;}
+  .spec-row .k{color:var(--paper-dim); font-family:var(--mono); font-size:11.5px;}
+  .spec-row .v{color:var(--paper); text-align:right;}
+  @media (max-width:760px){ .profile-grid{grid-template-columns:1fr;} }
+
+  /* skills */
+  .skill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px;}
+  .skill-card{border:1px solid var(--line); border-radius:var(--radius); padding:18px; background:rgba(255,255,255,0.02); transition:border-color .25s ease, transform .25s ease;}
+  .skill-card:hover{border-color:var(--copper); transform:translateY(-2px);}
+  .skill-card h3{font-family:var(--display); font-size:15.5px; margin:0 0 10px; color:var(--paper);}
+  .chips{display:flex; flex-wrap:wrap; gap:7px;}
+  .chip{font-family:var(--mono); font-size:11.5px; color:var(--paper-dim); border:1px solid var(--line-bright); border-radius:20px; padding:4px 11px;}
+
+  /* projects */
+  .project-rail{position:relative; padding-left:26px;}
+  .project-rail::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:linear-gradient(var(--copper), var(--line));}
+  .project{position:relative; margin-bottom:34px; padding-left:18px;}
+  .project::before{content:""; position:absolute; left:-25px; top:6px; width:11px; height:11px; border-radius:50%; background:var(--navy-deep); border:2px solid var(--copper);}
+  .project .ptag{font-family:var(--mono); font-size:11px; color:var(--copper); letter-spacing:0.08em;}
+  .project h3{font-family:var(--display); font-size:19px; margin:4px 0 8px; color:var(--paper);}
+  .project p{color:var(--paper-dim); font-size:14.5px; margin:0 0 6px;}
+  .project ul{margin:6px 0 10px; padding-left:18px; color:var(--paper-dim); font-size:14.5px;}
+  .project ul li{margin-bottom:4px;}
+  .project .stack{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .project .stack span{font-family:var(--mono); font-size:10.5px; color:var(--navy-deep); background:var(--paper-dim); border-radius:3px; padding:3px 8px;}
+  .project .link{font-family:var(--mono); font-size:11.5px; text-decoration:none;}
+
+  /* thesis callout */
+  .thesis{border:1px solid var(--copper); border-radius:var(--radius); padding:26px 28px; background:linear-gradient(135deg, rgba(201,130,75,0.08), rgba(201,130,75,0.01));}
+  .thesis .label{font-family:var(--mono); font-size:11px; color:var(--copper); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:10px;}
+  .thesis p{font-size:16px; color:var(--paper); margin:0 0 12px;}
+  .thesis p:last-child{margin-bottom:0;}
+
+  /* roadmap */
+  .roadmap{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:760px){ .roadmap{grid-template-columns:1fr;} }
+  .station{border:1px solid var(--line); border-radius:var(--radius); padding:18px; position:relative;}
+  .station .stage{font-family:var(--mono); font-size:11px; color:var(--cyan);}
+  .station h3{font-family:var(--display); font-size:16.5px; margin:8px 0 8px; color:var(--paper);}
+  .station p{font-size:13.5px; color:var(--paper-dim); margin:0 0 14px;}
+  .status-pill{font-family:var(--mono); font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; padding:4px 10px; border-radius:14px; border:1px solid var(--copper); color:var(--copper); display:inline-block;}
+  .progress-track{height:3px; background:var(--line); border-radius:2px; margin-top:14px; overflow:hidden;}
+  .progress-fill{height:100%; background:var(--copper);}
+
+  /* education */
+  .edu-row{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:10px;}
+  .edu-row h3{font-family:var(--display); font-size:18px; margin:0; color:var(--paper);}
+  .edu-row .date{font-family:var(--mono); font-size:12px; color:var(--cyan);}
+  #education p{color:var(--paper-dim); font-size:14.5px;}
+
+  /* footer / contact - title block style */
+  footer{border-top:1px solid var(--line); padding:44px 0 30px; position:relative; z-index:1;}
+  .titleblock{display:grid; grid-template-columns:1.3fr 1fr; gap:30px;}
+  @media (max-width:700px){ .titleblock{grid-template-columns:1fr;} }
+  footer h2{font-family:var(--display); font-size:26px; margin:0 0 10px; color:var(--paper);}
+  footer p.lead{color:var(--paper-dim); font-size:15px; max-width:480px;}
+  .contact-list{list-style:none; padding:0; margin:14px 0 0; font-family:var(--mono); font-size:13.5px;}
+  .contact-list li{padding:6px 0; border-bottom:1px dashed var(--line); display:flex; justify-content:space-between; gap:10px;}
+  .contact-list li span:first-child{color:var(--paper-dim);}
+  .stampgrid{display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line-bright); font-family:var(--mono); font-size:10.5px;}
+  .stampgrid div{padding:10px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .stampgrid div:nth-child(2n){border-right:none;}
+  .stampgrid .k{color:var(--paper-dim); margin-bottom:3px; text-transform:uppercase; letter-spacing:.06em; font-size:9.5px;}
+  .stampgrid .v{color:var(--paper);}
+  .copyright{margin-top:30px; font-family:var(--mono); font-size:11px; color:var(--paper-dim); opacity:0.7;}
+</style>
+</head>
+<body>
+<div class="grid-overlay"></div>
+
+<nav class="topbar">
+  <div class="wrap">
+    <div class="brand-mono">SL // AGENTIC-AI-PORTFOLIO</div>
+    <ul class="navlinks">
+      <li><a href="#profile"><span class="idx">01</span>Profile</a></li>
+      <li><a href="#skills"><span class="idx">02</span>Stack</a></li>
+      <li><a href="#projects"><span class="idx">03</span>Builds</a></li>
+      <li><a href="#roadmap"><span class="idx">04</span>Roadmap</a></li>
+      <li><a href="#contact"><span class="idx">05</span>Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">// Agentic AI Engineering · AI Governance · AI Product Analysis</p>
+    <h1 class="name">Sarthak Lohiya</h1>
+    <p class="tagline">I build agent workflows that ship — and the governance scaffolding (audit logs, human-approval gates, sensitive-data flags) that lets a business actually trust them. Currently turning that into an automation practice for SME manufacturers across Rajasthan &amp; Delhi NCR.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#projects">View builds ↓</a>
+      <a class="btn ghost" href="https://github.com/sarthaklohiya72" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost" href="https://linkedin.com/in/sarthak-lohiya-6a8675275" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+
+    <div class="graph-card reveal">
+      <div class="cap"><span>FIG. 01 — POSITIONING GRAPH</span><span>build()</span></div>
+      <svg class="graph" viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram showing three tracks — AI Automation, AI Governance, AI Product — converging into Sarthak Lohiya, producing AI automation for SME manufacturing">
+        <path class="edge flow" d="M150,40 C320,40 320,110 430,115" />
+        <path class="edge flow" d="M150,115 C290,115 290,115 430,115" />
+        <path class="edge flow" d="M150,190 C320,190 320,120 430,115" />
+        <path class="edge flow" d="M520,115 C650,115 650,115 770,115" />
+
+        <rect class="node-rect" x="20" y="20" width="220" height="40" rx="2"/>
+        <text class="node-label" x="130" y="36">AI AUTOMATION</text>
+        <text class="node-sub" x="130" y="50">LangGraph · AutoGen</text>
+
+        <rect class="node-rect" x="20" y="95" width="220" height="40" rx="2"/>
+        <text class="node-label" x="130" y="111">AI GOVERNANCE</text>
+        <text class="node-sub" x="130" y="125">AIGP · ISO 42001</text>
+
+        <rect class="node-rect" x="20" y="170" width="220" height="40" rx="2"/>
+        <text class="node-label" x="130" y="186">AI PRODUCT</text>
+        <text class="node-sub" x="130" y="200">Analytics · BI · SQL</text>
+
+        <rect class="node-rect center" x="430" y="95" width="90" height="40" rx="2"/>
+        <text class="node-label center" x="475" y="119">SL</text>
+
+        <rect class="node-rect out" x="770" y="90" width="130" height="50" rx="2"/>
+        <text class="node-label" x="835" y="110">SME AUTOMATION</text>
+        <text class="node-sub" x="835" y="124">Rajasthan · Delhi NCR</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="profile">
+    <div class="section-head"><span class="num">01</span><h2>Profile</h2></div>
+    <div class="profile-grid">
+      <div class="reveal">
+        <p>BTech Computer Science (AI/ML) graduate from Poornima College of Engineering, Jaipur, building deliberate, production-style fluency across three connected tracks: agentic AI / automation engineering, AI governance &amp; responsible-AI analysis, and AI product analytics.</p>
+        <p>Rather than studying these separately, I build toward all three through one compressed, milestone-tracked technical sprint — shipping working systems (multi-agent workflows, SQL-driven BI, ML models, REST APIs, cloud deployments) while layering in the governance habits — audit logging, human-approval gates, sensitive-data handling — that responsible AI deployment actually requires.</p>
+        <p>I come from a business family with an established client network across Rajasthan's manufacturing sector, and I'm building toward an independent AI automation consultancy for SME manufacturers — applying the technical build to real operational problems, with remote AI/data-analyst roles as a parallel path.</p>
+      </div>
+      <div class="spec-card reveal">
+        <h3>// Quick Spec</h3>
+        <div class="spec-row"><span class="k">BASE</span><span class="v">Jaipur, Rajasthan</span></div>
+        <div class="spec-row"><span class="k">OPEN TO</span><span class="v">Delhi NCR · Remote</span></div>
+        <div class="spec-row"><span class="k">DEGREE</span><span class="v">BTech CS (AI/ML)</span></div>
+        <div class="spec-row"><span class="k">GRAD</span><span class="v">May 2026</span></div>
+        <div class="spec-row"><span class="k">FOCUS</span><span class="v">Agentic AI · Governance · Product</span></div>
+        <div class="spec-row"><span class="k">SPRINT</span><span class="v">Job-ready · Jul 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head"><span class="num">02</span><h2>Technical Stack</h2></div>
+    <div class="skill-grid">
+      <div class="skill-card reveal">
+        <h3>Agentic AI &amp; LLM Orchestration</h3>
+        <div class="chips">
+          <span class="chip">LangGraph</span><span class="chip">AutoGen</span><span class="chip">LangChain (LCEL)</span><span class="chip">Groq · Llama 3.3 70B</span><span class="chip">Human-approval gates</span><span class="chip">Audit logging</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Machine Learning</h3>
+        <div class="chips">
+          <span class="chip">scikit-learn</span><span class="chip">Linear/Logistic Regression</span><span class="chip">Decision Trees</span><span class="chip">K-Means</span><span class="chip">XGBoost</span><span class="chip">pandas · NumPy</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Backend &amp; APIs</h3>
+        <div class="chips">
+          <span class="chip">FastAPI</span><span class="chip">Flask</span><span class="chip">REST design</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Databases</h3>
+        <div class="chips">
+          <span class="chip">MySQL</span><span class="chip">Schema design</span><span class="chip">BI queries</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>Cloud &amp; Version Control</h3>
+        <div class="chips">
+          <span class="chip">AWS S3</span><span class="chip">AWS IAM</span><span class="chip">Git/GitHub</span><span class="chip">git-filter-repo</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>BI, Automation &amp; Tools</h3>
+        <div class="chips">
+          <span class="chip">Tableau Public</span><span class="chip">Streamlit</span><span class="chip">Make.com</span><span class="chip">Python</span><span class="chip">SQL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="section-head"><span class="num">03</span><h2>Featured Builds</h2></div>
+    <div class="project-rail">
+
+      <div class="project reveal">
+        <div class="ptag">AGENT-01</div>
+        <h3>Agentic Business Workflow Platform</h3>
+        <p>A multi-node LangGraph agent modeling a real business workflow end-to-end — not a single-prompt demo.</p>
+        <ul>
+          <li>Human-in-the-loop approval node pauses the agent at defined decision points.</li>
+          <li>Structured audit logging makes every action traceable after the fact.</li>
+          <li>Automatic sensitive-data flagging, built in rather than bolted on.</li>
+        </ul>
+        <div class="stack"><span>LangGraph</span><span>Python</span><span>Groq</span></div>
+        <a class="link" href="https://github.com/sarthaklohiya72" target="_blank" rel="noopener">→ github.com/sarthaklohiya72/agentic-ai-portfolio-sprint</a>
+      </div>
+
+      <div class="project reveal">
+        <div class="ptag">AGENT-02</div>
+        <h3>AutoGen Multi-Agent System &amp; Hindi SAP Q&amp;A Agent</h3>
+        <p>A second agent-orchestration pattern (AutoGen) built alongside a Hindi-language SAP question-answering agent for shop-floor and back-office staff.</p>
+        <ul>
+          <li>AutoGen adopted as the team's fallback framework after CrewAI was dropped for Intel Mac incompatibility.</li>
+          <li>When embedding-based retrieval hit a PyTorch conflict, re-engineered it as a direct LCEL chain to keep shipping.</li>
+        </ul>
+        <div class="stack"><span>AutoGen</span><span>LangChain</span><span>Groq</span></div>
+      </div>
+
+      <div class="project reveal">
+        <div class="ptag">DATA-01</div>
+        <h3>SQL Business Intelligence Suite</h3>
+        <p>13+ production-style SQL queries across textile, marble, and handicraft verticals, backed by an 8-table MySQL schema modeling real SME operations.</p>
+        <div class="stack"><span>MySQL</span><span>SQL</span><span>pandas</span></div>
+      </div>
+
+      <div class="project reveal">
+        <div class="ptag">DATA-02</div>
+        <h3>ML Model Suite &amp; Tableau Dashboards</h3>
+        <p>Regression, decision tree, K-Means, and XGBoost models trained on business datasets, surfaced through Tableau Public dashboards (the Power-BI replacement for an Intel Mac setup).</p>
+        <div class="stack"><span>scikit-learn</span><span>XGBoost</span><span>Tableau Public</span></div>
+      </div>
+
+      <div class="project reveal">
+        <div class="ptag">OPS-01</div>
+        <h3>APIs, Automations &amp; Infra Fixes</h3>
+        <p>FastAPI/Flask business endpoints, a Streamlit AI email generator on Groq, three Make.com automations — plus rewriting a repo's Git history with git-filter-repo to shrink it from ~338MB to ~18KB.</p>
+        <div class="stack"><span>FastAPI</span><span>Make.com</span><span>git-filter-repo</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="thesis">
+    <div class="section-head"><span class="num">04</span><h2>Entrepreneurial Thesis</h2></div>
+    <div class="thesis reveal">
+      <div class="label">// Why an AI consultancy for SME manufacturers</div>
+      <p>Most SME manufacturers aren't under-digitized for lack of interest — they're under-digitized for lack of an advisor who understands both their operations and modern AI tooling well enough to make automation safe, explainable, and worth the cost.</p>
+      <p>I'm building toward exactly that: an AI automation consultancy for textile, marble, handicraft, and copper/brass manufacturers across Rajasthan &amp; Delhi NCR — starting from a warm client network through my business family, and backed by governance credentials (AIGP, ISO 42001) that make the offer audit-ready, not just clever.</p>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="section-head"><span class="num">05</span><h2>Certifications Roadmap</h2></div>
+    <div class="roadmap">
+      <div class="station reveal">
+        <div class="stage">STAGE 01</div>
+        <h3>AIGP</h3>
+        <p>AI Governance Professional (IAPP) — governance, risk &amp; policy fluency; underpins the consulting credibility thesis.</p>
+        <span class="status-pill">In Progress</span>
+        <div class="progress-track"><div class="progress-fill" style="width:35%"></div></div>
+      </div>
+      <div class="station reveal">
+        <div class="stage">STAGE 02</div>
+        <h3>AWS Cloud Practitioner</h3>
+        <p>Cloud fundamentals and deployment readiness for agentic systems and client infrastructure.</p>
+        <span class="status-pill">In Progress</span>
+        <div class="progress-track"><div class="progress-fill" style="width:20%"></div></div>
+      </div>
+      <div class="station reveal">
+        <div class="stage">STAGE 03</div>
+        <h3>ISO/IEC 42001</h3>
+        <p>AI management system awareness — directly relevant to offering audit-ready automation to manufacturing clients.</p>
+        <span class="status-pill">In Progress</span>
+        <div class="progress-track"><div class="progress-fill" style="width:10%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="section-head"><span class="num">06</span><h2>Education</h2></div>
+    <div class="reveal">
+      <div class="edu-row">
+        <h3>BTech, Computer Science — AI/ML Specialization</h3>
+        <span class="date">Graduated May 2026</span>
+      </div>
+      <p>Poornima College of Engineering, Jaipur, Rajasthan. Coursework run alongside a self-directed, structured 180-day extended learning roadmap covering SQL, Python, machine learning, BI tooling, automation, API development, and agentic AI.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="titleblock">
+      <div class="reveal">
+        <h2>Let's build something.</h2>
+        <p class="lead">Open to AI Automation Consultant, AI Governance / Responsible AI Analyst, and AI Product Analyst roles — and to early conversations about manufacturing automation projects.</p>
+        <ul class="contact-list">
+          <li><span>Email</span><span>sarthaklohiya72@gmail.com</span></li>
+          <li><span>Phone</span><span>+91 72060 34054</span></li>
+          <li><span>LinkedIn</span><span><a href="https://linkedin.com/in/sarthak-lohiya-6a8675275" target="_blank" rel="noopener">/sarthak-lohiya-6a8675275</a></span></li>
+          <li><span>GitHub</span><span><a href="https://github.com/sarthaklohiya72" target="_blank" rel="noopener">/sarthaklohiya72</a></span></li>
+        </ul>
+      </div>
+      <div class="reveal stampgrid">
+        <div><div class="k">Drawn by</div><div class="v">S. Lohiya</div></div>
+        <div><div class="k">Sheet</div><div class="v">1 / 1</div></div>
+        <div><div class="k">Rev</div><div class="v">A</div></div>
+        <div><div class="k">Status</div><div class="v">Active build</div></div>
+        <div><div class="k">Base</div><div class="v">Jaipur, RJ</div></div>
+        <div><div class="k">Scope</div><div class="v">India · Remote</div></div>
+      </div>
+    </div>
+    <p class="copyright">© 2026 Sarthak Lohiya. Built &amp; deployed as part of an agentic-AI portfolio sprint.</p>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal (with safety fallback so content is never stuck invisible)
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -10% 0px' });
+    els.forEach(el => io.observe(el));
+  } else {
+    els.forEach(el => el.classList.add('in'));
+  }
+  // fallback: guarantee everything is visible shortly after load, regardless of scroll/observer behavior
+  window.addEventListener('load', () => {
+    setTimeout(() => els.forEach(el => el.classList.add('in')), 1200);
+  });
+</script>
+</body>
+</html>
